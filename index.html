@@ -131,7 +131,7 @@ details>summary .chev{transition:transform .2s}
 details[open]>summary .chev{transform:rotate(90deg)}
 
 /* ---------- constellation ---------- */
-.map-wrap{position:relative;margin:8px -8px 0}
+.map-wrap{position:relative;margin:30px -8px 0}
 #constellation{width:100%;height:auto;display:block;overflow:visible}
 .cl-disk{fill:color-mix(in srgb,var(--cc) 10%,transparent);stroke:var(--cc);stroke-width:1.2;stroke-dasharray:3 4;cursor:pointer;transition:fill .2s}
 .cl:hover .cl-disk,.cl:focus-visible .cl-disk{fill:color-mix(in srgb,var(--cc) 18%,transparent)}
@@ -275,7 +275,31 @@ body.guest .help-btn{display:none}
 .quiet-tools .btn{padding:5px 10px}
 .missing-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:20px;font:15px var(--hand);color:var(--pencil)}
 .page-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* circle page + hierarchy */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 14px var(--ui);color:var(--pencil);margin-bottom:6px}
+.crumbs button{font:inherit;color:var(--pen);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.crumbs .ic{width:14px;height:14px;transform:scaleX(-1)}
+.circ-head h1{font-size:36px;color:var(--cc)}
+.circ-sub{font:15px var(--hand);color:var(--pencil);margin-top:2px}
+.sec-t{font:600 14px var(--ui);color:var(--ink-2);margin:26px 0 6px;display:flex;align-items:center;gap:8px}
+.subs{display:flex;flex-wrap:wrap;gap:10px}
+.subc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:128px;padding:12px 14px;border:1.5px dashed var(--cc);border-radius:10px;
+  background:color-mix(in srgb,var(--cc) 7%,transparent);cursor:pointer;text-align:right;font:inherit;color:var(--ink);transition:background .15s}
+.subc:hover{background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.subc b{font:19px var(--display);color:var(--cc);font-weight:400}
+.subc span{font:13px var(--ui);color:var(--pencil)}
+.subc.add{border-color:var(--rule);background:transparent;justify-content:center;align-items:center;color:var(--pen);font:600 14px var(--ui);flex-direction:row;gap:6px}
+.circle-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:4px;scrollbar-width:none}
+.circle-strip::-webkit-scrollbar{display:none}
+.circle-strip .tag{flex:none}
+.ob-group{margin-top:18px}
+.ob-group h3{font-size:18px;margin-bottom:4px;color:var(--ink-2)}
+.row-item.sub{padding-right:26px}
+.row-item.sub::before{content:'↳';color:var(--pencil);margin-left:-4px}
+.cl-subs{font:12px var(--ui);fill:var(--cc);text-anchor:middle;pointer-events:none;opacity:.9}
+.cl-inner{fill:none;stroke:var(--cc);stroke-width:1;stroke-dasharray:2 3;opacity:.55;pointer-events:none}
 @media (max-width:640px){
+  .circ-head h1{font-size:29px}
   .hide-sm{display:none}.help-btn{padding:7px}
   .cover{padding:18px 16px 0}
   .cover h1{font-size:25px}
@@ -436,6 +460,7 @@ body.guest .help-btn{display:none}
     <input id="iQuestion" placeholder="איך היה כשנולדתי?">
     <div class="actions"><button class="btn" onclick="sendInvite()"><svg class="ic"><use href="#i-send"/></svg>שלח הזמנה בוואטסאפ</button></div>
   </details>
+  <div class="circle-strip noprint" id="circleStrip"></div>
   <div class="filters noprint">
     <select id="readFilter" onchange="renderBook()" aria-label="סינון"></select>
     <select id="readSort" onchange="renderBook()" aria-label="סדר">
@@ -445,6 +470,9 @@ body.guest .help-btn{display:none}
   </div>
   <div id="book"></div>
 </section>
+
+<!-- ===================== CIRCLE ===================== -->
+<section class="view" id="v-circle"><div id="circBody"></div></section>
 
 <!-- ===================== EVENT ===================== -->
 <section class="view" id="v-event">
@@ -524,7 +552,7 @@ body.guest .help-btn{display:none}
   </div>
   <div id="ob2" hidden>
     <h1>מי המעגלים שלך?</h1>
-    <p class="lead">בחר/י כמה שרוצים, ותן/י להם כל שם. אפשר לשנות תמיד.</p>
+    <p class="lead">בחר/י כמה שרוצים. מעגל בתוך משפחה או חברים נכנס אוטומטית פנימה. אפשר לשנות תמיד.</p>
     <div class="tags" id="obChips"></div>
     <div class="ob-add"><input id="obCustom" placeholder="מעגל משלי, למשל: החבר'ה מהשכונה" enterkeyhint="done"><button class="btn ghost small" onclick="obAdd()"><svg class="ic"><use href="#i-plus"/></svg>הוסף</button></div>
     <div class="actions"><button class="btn wide" onclick="obFinish()"><svg class="ic"><use href="#i-book"/></svg>לספר שלי</button></div>
@@ -626,6 +654,7 @@ body.guest .help-btn{display:none}
   <span class="lbl">מעגל חדש</span>
   <div class="row-item" style="border:0">
     <input id="cName" type="text" placeholder="חברים מהתיכון">
+    <select id="cParent" aria-label="בתוך"></select>
     <select id="cColor"></select>
     <button class="btn small" onclick="addCircle()"><svg class="ic"><use href="#i-plus"/></svg>הוסף</button>
   </div>
@@ -676,6 +705,14 @@ let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add(
 const circleOf=cid=>D.circles.find(c=>c.id===cid);
 const personOf=pid=>D.people.find(p=>p.id===pid);
 const ccVar=c=>c?`var(${c.color})`:'var(--pencil)';
+const parentOf=c=>c&&c.parent?circleOf(c.parent):null;
+const tops=()=>D.circles.filter(c=>!parentOf(c));
+const kids=cid=>D.circles.filter(c=>c.parent===cid);
+const famIds=cid=>[cid,...kids(cid).map(k=>k.id)];
+const topOf=cid=>{const c=circleOf(cid);const p=parentOf(c);return p?p.id:cid;};
+const fullName=c=>{const p=parentOf(c);return p?`${p.name} › ${c.name}`:c.name;};
+// options for a <select>, parents followed by their sub-circles
+const circleOptions=sel=>tops().map(t=>[t,...kids(t.id)].map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.parent?'   › ':''}${esc(c.name)}</option>`).join('')).join('');
 const yearOf=w=>{const m=String(w||'').match(/(19|20)\d\d/);return m?+m[0]:null;};
 const isSelf=(name,pid)=>pid?pid===D.myId:(!!name&&name===D.owner);
 const authorOf=s=>s.from||D.owner||'אני';
@@ -714,11 +751,12 @@ function show(v){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='onboard')document.body.classList.add('guest');else if(!G&&!W)document.body.classList.remove('guest');
-  if(v==='map')renderMap();if(v==='write')renderForm();if(v==='read')renderBook();if(v==='control')renderControl();
+  if(v==='map')renderMap();if(v==='write')renderForm();if(v==='read')renderBook();if(v==='control')renderControl();if(v==='circle')renderCircle();
   const pg=$('page');pg.classList.remove('turn');void pg.offsetWidth;pg.classList.add('turn');
   window.scrollTo(0,0);
 }
 function goBack(){show(prevView&&prevView!=='event'?prevView:'read');}
+let CUR=null;
 function applyTitle(){
   $('bookTitle').textContent=D.title||'ספר החיים';
   $('bookOwner').textContent=D.owner?`הסיפורים של ${D.owner}, מצטברים לאורך השנים`:'הסיפורים שלי, מצטברים לאורך השנים';
@@ -731,26 +769,27 @@ function renderMap(){
   const svg=$('constellation');const W=Math.max(320,svg.parentElement.clientWidth);const narrow=W<560;
   const H=narrow?Math.round(W*1.22):Math.round(Math.min(500,W*.56));
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const cx=W/2,cy=H/2,n=D.circles.length;
+  const cx=W/2,cy=H/2,T=tops(),n=T.length;
   const Rx=Math.min(W/2-(narrow?64:110),narrow?999:360),Ry=H/2-(narrow?78:80);
   const pos={},cpos={};let out='';
   if(!n){svg.setAttribute('viewBox',`0 0 ${W} 200`);svg.innerHTML=`<g class="me"><circle cx="${cx}" cy="100" r="24"/><text x="${cx}" y="105">${esc(D.owner||'אני')}</text></g>`;}
-  D.circles.forEach((c,i)=>{
+  T.forEach((c,i)=>{
     const a=-Math.PI/2+i*2*Math.PI/Math.max(n,1);
     const x=n===1?cx:cx+Math.cos(a)*Rx,y=n===1?cy-Ry*.55:cy+Math.sin(a)*Ry;
-    const ppl=D.people.filter(p=>p.circle===c.id);
+    const ppl=D.people.filter(p=>topOf(p.circle)===c.id);
     const rc=(narrow?34:40)+Math.min(ppl.length,9)*(narrow?3.2:4.2);
     cpos[c.id]={x,y,rc,a};
     ppl.forEach((p,j)=>{const b=a+Math.PI/2+j*2*Math.PI/Math.max(ppl.length,1);const rr=ppl.length===1?0:rc*.62;pos[p.id]={x:x+Math.cos(b)*rr,y:y+Math.sin(b)*rr,cc:c.color};});
   });
   if(!n){afterMap({});return;}
   // clusters
-  D.circles.forEach(c=>{const{x,y,rc,a}=cpos[c.id];const cnt=groupEvents(D.stories.filter(s=>s.circle===c.id)).length;
-    const up=Math.sin(a)<-.2&&n>1;const lx=x,ly=up?y-rc-30:y+rc+24;
+  T.forEach(c=>{const{x,y,rc,a}=cpos[c.id];const F=famIds(c.id);const cnt=groupEvents(D.stories.filter(s=>F.includes(s.circle))).length;
+    const K=kids(c.id);const up=Math.sin(a)<-.2&&n>1;const lx=x,ly=up?y-rc-(K.length?46:30):y+rc+24;
     out+=`<g class="cl" style="--cc:var(${c.color})" tabindex="0" role="button" aria-label="${esc(c.name)}" onclick="openCircle('${c.id}')" onkeydown="if(event.key==='Enter')openCircle('${c.id}')">
-      <circle class="cl-disk" cx="${x}" cy="${y}" r="${rc}"/>
+      <circle class="cl-disk" cx="${x}" cy="${y}" r="${rc}"/>${K.slice(0,3).map((k,i)=>`<circle class="cl-inner" cx="${x}" cy="${y}" r="${(rc*(.78-i*.2)).toFixed(1)}"/>`).join('')}
       <text class="cl-name" x="${lx}" y="${ly}">${esc(c.name)}</text>
-      <text class="cl-count" x="${lx}" y="${ly+17}">${cnt?(cnt===1?'סיפור אחד':cnt+' סיפורים'):'עוד ריק'}</text></g>`;});
+      <text class="cl-count" x="${lx}" y="${ly+17}">${cnt?(cnt===1?'סיפור אחד':cnt+' סיפורים'):'עוד ריק'}</text>
+      ${K.length?`<text class="cl-subs" x="${lx}" y="${ly+33}">${esc(K.slice(0,3).map(k=>k.name).join(' · ')+(K.length>3?' ...':''))}</text>`:''}</g>`;});
   // threads
   const edges={};
   groupEvents(D.stories).forEach(e=>{
@@ -760,7 +799,7 @@ function renderMap(){
   });
   const me={x:cx,y:cy};let k=0;
   Object.values(edges).forEach(E=>{const A=E.a==='me'?me:pos[E.a],B=E.b==='me'?me:pos[E.b];if(!A||!B)return;
-    const bridge=E.a!=='me'&&E.b!=='me'&&personOf(E.a).circle!==personOf(E.b).circle;
+    const bridge=E.a!=='me'&&E.b!=='me'&&topOf(personOf(E.a).circle)!==topOf(personOf(E.b).circle);
     const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,qx=mx+(cx-mx)*.35,qy=my+(cy-my)*.35;
     out+=`<path class="thread${bridge?' bridge':''}" style="--d:${(k++*.06).toFixed(2)}s" stroke-width="${(bridge?1.6:1.1)+Math.min(E.w,6)*.5}" d="M${A.x.toFixed(1)} ${A.y.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}"/>`;});
   // people
@@ -781,27 +820,48 @@ function afterMap(edges){
   const empty=$('mapEmpty');
   if(!D.stories.length){empty.hidden=false;empty.innerHTML=`כל סיפור שתכתוב/י עם אנשים יתפור אותם למפה.<div class="actions" style="justify-content:center"><button class="btn" onclick="show('write')">${ico('pen')}לכתוב את הסיפור הראשון</button></div>`;}
   else empty.hidden=true;
-  const br=evs.map(e=>{const cs=[...new Set([e.circle,...evParticipants(e.angles).map(p=>personOf(p).circle)])].map(circleOf).filter(Boolean);return {e,cs};}).filter(x=>x.cs.length>1);
+  const br=evs.map(e=>{const cs=[...new Set([topOf(e.circle),...evParticipants(e.angles).map(p=>topOf(personOf(p).circle))])].map(circleOf).filter(Boolean);return {e,cs};}).filter(x=>x.cs.length>1);
   $('bridgesBox').hidden=!br.length;$('bridgesT').textContent=`גשרים בין מעגלים (${br.length})`;
   $('bridges').innerHTML=br.map(({e,cs})=>`<li><button onclick="openEvent('${e.ev}')">${esc(e.title)}</button> מחבר את ${cs.map(c=>`<span style="color:var(${c.color})">${esc(c.name)}</span>`).join(cs.length>2?', ':' ו')}${e.when?` · <span class="note">${esc(e.when)}</span>`:''}</li>`).join('');
 }
 function storiesOfPerson(pid){const p=personOf(pid);return D.stories.filter(s=>s.people.includes(pid)||(p&&s.from===p.name));}
-function openCircle(cid){show('read');$('readFilter').value=cid;renderBook();}
+function openCircle(cid){if(!circleOf(cid))return;CUR=cid;show('circle');}
+function renderCircle(){
+  const c=circleOf(CUR);if(!c){show('map');return;}
+  const par=parentOf(c),K=kids(c.id),F=famIds(c.id);
+  const evs=groupEvents(D.stories.filter(s=>F.includes(s.circle))).sort((a,b)=>(yearOf(a.when)||9999)-(yearOf(b.when)||9999)||a.added-b.added);
+  const ppl=D.people.filter(p=>F.includes(p.circle));
+  const nn=(k,one,many)=>k===1?one:k+' '+many;
+  $('circBody').innerHTML=`<div style="--cc:${ccVar(c)}">
+    <div class="crumbs noprint"><button onclick="show('map')">המעגלים שלי</button>${par?`${ico('back')}<button onclick="openCircle('${par.id}')">${esc(par.name)}</button>`:''}${ico('back')}<span>${esc(c.name)}</span></div>
+    <div class="circ-head"><h1>${esc(c.name)}</h1><div class="circ-sub">${evs.length?nn(evs.length,'סיפור אחד','סיפורים'):'עוד בלי סיפורים'}${ppl.length?' · '+nn(ppl.length,'אדם אחד','אנשים'):''}</div></div>
+    <div class="actions noprint"><button class="btn" onclick="writeIn('${c.id}')">${ico('pen')}כתוב סיפור כאן</button></div>
+    ${par?'':`<div class="sec-t">${ico('circles')}מעגלים בתוך ${esc(c.name)}</div>
+    <div class="subs">${K.map(k=>{const n=groupEvents(D.stories.filter(s=>s.circle===k.id)).length;return `<button class="subc" style="--cc:${ccVar(k)}" onclick="openCircle('${k.id}')"><b>${esc(k.name)}</b><span>${n?nn(n,'סיפור אחד','סיפורים'):'עוד ריק'}</span></button>`;}).join('')}
+      <button class="subc add noprint" onclick="addSub('${c.id}')">${ico('plus')}מעגל פנימי</button></div>`}
+    ${ppl.length?`<div class="sec-t">${ico('people')}האנשים</div><div class="tags">${ppl.map(p=>`<button class="tag" style="--cc:${ccVar(circleOf(p.circle))}" onclick="openPerson('${p.id}')"><i></i>${esc(p.name)}</button>`).join('')}</div>`:''}
+    ${evs.length?`<div class="sec-t">${ico('book')}הסיפורים</div>${evs.map(entryHtml).join('')}`:''}
+  </div>`;
+}
+function addSub(pid){const p=circleOf(pid);const n=prompt(`שם למעגל בתוך "${p.name}"`,'');if(!n||!n.trim())return;
+  D.circles.push({id:id(),name:n.trim(),color:p.color,parent:pid});save();renderCircle();toast('המעגל נוסף');}
+function writeIn(cid){show('write');resetForm();$('fCircle').value=cid;circleTouched=true;$('moreBox').open=true;renderPeopleChips();$('fTitle').focus();}
 function openPerson(pid){closeModals();show('read');$('readFilter').value='p:'+pid;renderBook();}
 
 /* ================= circles + people slips ================= */
 function colorOpts(sel){return COLORS.map((c,i)=>`<option value="${c}" ${c===sel?'selected':''}>דיו ${i+1}</option>`).join('');}
-function openCirclesModal(){$('cColor').innerHTML=colorOpts(COLORS[D.circles.length%COLORS.length]);$('cName').value='';renderCirclesList();$('mCircles').classList.add('on');}
+function parentOpts(){return '<option value="">מעגל ראשי</option>'+tops().map(t=>`<option value="${t.id}">בתוך ${esc(t.name)}</option>`).join('');}
+function openCirclesModal(){$('cColor').innerHTML=colorOpts(COLORS[tops().length%COLORS.length]);$('cParent').innerHTML=parentOpts();$('cName').value='';renderCirclesList();$('mCircles').classList.add('on');}
 function renderCirclesList(){
-  $('circlesList').innerHTML=D.circles.map(c=>{const n=D.stories.filter(s=>s.circle===c.id).length;
-    return `<div class="row-item"><span class="dot" style="--cc:var(${c.color})"></span>
+  $('circlesList').innerHTML=tops().flatMap(t=>[t,...kids(t.id)]).map(c=>{const n=D.stories.filter(s=>s.circle===c.id).length;
+    return `<div class="row-item${c.parent?' sub':''}"><span class="dot" style="--cc:var(${c.color})"></span>
       <input type="text" value="${esc(c.name)}" aria-label="שם המעגל" onchange="renameCircle('${c.id}',this.value)">
       <select aria-label="צבע" onchange="recolorCircle('${c.id}',this.value)">${colorOpts(c.color)}</select>
       <span class="cnt">${n} סיפורים</span>
       <button class="btn danger small" onclick="delCircle('${c.id}')" aria-label="מחק">${ico('trash')}</button></div>`;}).join('')||'<p class="note">אין מעגלים. הוסף/י אחד למטה.</p>';
 }
 function addCircle(){const n=$('cName').value.trim();if(!n){toast('כתוב/י שם למעגל');return;}
-  D.circles.push({id:id(),name:n,color:$('cColor').value});save();$('cName').value='';$('cColor').innerHTML=colorOpts(COLORS[D.circles.length%COLORS.length]);renderCirclesList();renderMap();toast('המעגל נוסף');}
+  const par=$('cParent').value||null;D.circles.push({id:id(),name:n,color:par?circleOf(par).color:$('cColor').value,parent:par});save();$('cName').value='';$('cParent').innerHTML=parentOpts();$('cColor').innerHTML=colorOpts(COLORS[tops().length%COLORS.length]);renderCirclesList();renderMap();toast('המעגל נוסף');}
 function renameCircle(cid,v){const c=circleOf(cid);v=v.trim();if(!c||!v){renderCirclesList();return;}c.name=v;save();renderMap();}
 function recolorCircle(cid,v){const c=circleOf(cid);if(!c)return;c.color=v;save();renderCirclesList();renderMap();}
 function delCircle(cid){
@@ -812,13 +872,13 @@ function delCircle(cid){
   else if(!confirm(`למחוק את המעגל "${c.name}"?`))return;
   const to=target||(others[0]||{}).id||null;
   D.stories.forEach(s=>{if(s.circle===cid)s.circle=to;});D.people.forEach(p=>{if(p.circle===cid)p.circle=to;});
-  D.circles=others;save();renderCirclesList();renderMap();toast('המעגל נמחק');
+  D.circles=others;D.circles.forEach(x=>{if(x.parent===cid)x.parent=null;});save();renderCirclesList();renderMap();if(curView==='circle')show('map');toast('המעגל נמחק');
 }
 function openPeopleModal(){
   $('peopleList').innerHTML=D.people.length?D.people.map(p=>`<div class="row-item">
     <button class="btn link" style="flex:1;justify-content:flex-start;font-size:16px" onclick="openPerson('${p.id}')">${esc(p.name)}</button>
     <span class="cnt">${storiesOfPerson(p.id).length} סיפורים</span>
-    <select aria-label="מעגל" onchange="movePerson('${p.id}',this.value)">${D.circles.map(c=>`<option value="${c.id}" ${c.id===p.circle?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <select aria-label="מעגל" onchange="movePerson('${p.id}',this.value)">${circleOptions(p.circle)}</select>
     <button class="btn danger small" onclick="delPerson('${p.id}')" aria-label="מחק">${ico('trash')}</button></div>`).join(''):'<p class="note">עדיין אין אנשים. הם נוספים דרך הסיפורים.</p>';
   $('mPeople').classList.add('on');
 }
@@ -832,7 +892,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('mImport').cla
 let editing=null,formEv=null,media={img:null,audio:null},selPeople=new Set(),mode='free',circleTouched=false;
 function renderForm(){
   const cur=$('fCircle').value;
-  $('fCircle').innerHTML=D.circles.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('fCircle').innerHTML=circleOptions('');
   if(cur&&circleOf(cur))$('fCircle').value=cur;
   renderPeopleChips();
 }
@@ -925,11 +985,12 @@ function delStory(sid){if(!confirm('למחוק את הזווית הזאת?'))ret
 /* ================= the book ================= */
 function renderBook(){
   const f=$('readFilter');const cur=f.value;
-  f.innerHTML='<option value="all">כל הספר</option>'+D.circles.map(c=>`<option value="${c.id}">מעגל: ${esc(c.name)}</option>`).join('')+D.people.map(p=>`<option value="p:${p.id}">עם ${esc(p.name)}</option>`).join('');
+  $('circleStrip').innerHTML=tops().map(c=>`<button class="tag" style="--cc:${ccVar(c)}" onclick="openCircle('${c.id}')"><i></i>${esc(c.name)}</button>`).join('');
+  f.innerHTML='<option value="all">כל הספר</option>'+circleOptions('')+D.people.map(p=>`<option value="p:${p.id}">עם ${esc(p.name)}</option>`).join('');
   f.value=[...f.options].some(o=>o.value===cur)?cur:'all';
   let evs=groupEvents(D.stories);
   if(f.value.startsWith('p:')){const pid=f.value.slice(2),p=personOf(pid);evs=evs.filter(e=>e.angles.some(a=>a.people.includes(pid)||(p&&a.from===p.name)));}
-  else if(f.value!=='all')evs=evs.filter(e=>e.circle===f.value);
+  else if(f.value!=='all'){const F=famIds(f.value);evs=evs.filter(e=>F.includes(e.circle));}
   const byWhen=$('readSort').value==='when';
   evs.sort((a,b)=>byWhen?((yearOf(a.when)||9999)-(yearOf(b.when)||9999)||a.added-b.added):a.added-b.added);
   const b=$('book');
@@ -937,7 +998,7 @@ function renderBook(){
   const chapters=[];const idx={};
   evs.forEach(e=>{const k=circleOf(e.circle)?e.circle:'_';if(!(k in idx)){idx[k]=chapters.length;chapters.push({c:circleOf(e.circle),evs:[]});}chapters[idx[k]].evs.push(e);});
   b.innerHTML=chapters.map(ch=>`<section class="chapter" style="--cc:${ccVar(ch.c)}">
-    <h2>${esc(ch.c?ch.c.name:'בלי מעגל')}</h2>
+    <h2>${esc(ch.c?fullName(ch.c):'בלי מעגל')}</h2>
     <p class="chapter-intro">${chapterIntro(ch.evs)}</p>
     ${ch.evs.map(entryHtml).join('')}</section>`).join('');
 }
@@ -1259,7 +1320,12 @@ function startMyBook(){
 }
 
 /* ================= onboarding ================= */
-const SUGGEST=['משפחה','חברים היום','חברי ילדות','חברי נעורים','עבודה','BFF','לימודים','שכנים','תנועת נוער','טיולים'];
+const OB_GROUPS=[
+  {name:'משפחה',nest:true,items:['משפחה גרעינית','משפחה מורחבת','סבא וסבתא','בני דודים']},
+  {name:'חברים',nest:true,items:['חברי ילדות','חברי נעורים','חברים היום','BFF']},
+  {name:'מקומות',items:['שכונה','לימודים','עבודה']},
+  {name:'עולמות',items:['מוזיקה','טיולים','תנועת נוער']}];
+const SUB_PARENT={};OB_GROUPS.forEach(g=>{if(g.nest)g.items.forEach(i=>SUB_PARENT[i]=g.name);});
 let obSel=new Set(),obExtra=[];
 function startOnboard(step){
   show('onboard');$('ob1').hidden=step===2;$('ob2').hidden=step!==2;
@@ -1269,15 +1335,19 @@ function startOnboard(step){
 function obNext(){const n=$('obName').value.trim();if(!n){toast('איך קוראים לך?');return;}D.owner=n;if(D.title==='ספר החיים')D.title='החיים שלי';save();applyTitle();startOnboard(2);}
 $('obName').addEventListener('keydown',e=>{if(e.key==='Enter')obNext();});
 function renderObChips(){
-  const all=[...new Set([...D.circles.map(c=>c.name),...SUGGEST,...obExtra])];
-  $('obChips').innerHTML=all.map(n=>`<button type="button" class="tag ${obSel.has(n)?'on':''}" aria-pressed="${obSel.has(n)}" onclick="obToggle(this.dataset.n)" data-n="${esc(n)}">${obSel.has(n)?ico('check'):''}${esc(n)}</button>`).join('');
+  const chip=n=>`<button type="button" class="tag ${obSel.has(n)?'on':''}" aria-pressed="${obSel.has(n)}" onclick="obToggle(this.dataset.n)" data-n="${esc(n)}">${obSel.has(n)?ico('check'):''}${esc(n)}</button>`;
+  const known=new Set(OB_GROUPS.flatMap(g=>g.nest?[g.name,...g.items]:g.items));
+  const extra=[...new Set([...D.circles.map(c=>c.name),...obExtra])].filter(n=>!known.has(n));
+  $('obChips').innerHTML=OB_GROUPS.map(g=>`<div class="ob-group"><h3>${esc(g.name)}</h3><div class="tags">${(g.nest?[g.name,...g.items]:g.items).map(chip).join('')}</div></div>`).join('')
+    +(extra.length?`<div class="ob-group"><h3>שלי</h3><div class="tags">${extra.map(chip).join('')}</div></div>`:'');
 }
 function obToggle(n){obSel.has(n)?obSel.delete(n):obSel.add(n);renderObChips();}
 function obAdd(){const n=$('obCustom').value.trim();if(!n)return;obExtra.push(n);obSel.add(n);$('obCustom').value='';renderObChips();}
 $('obCustom').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();obAdd();}});
 function obFinish(){
   if(!obSel.size){toast('בחר/י לפחות מעגל אחד');return;}
-  [...obSel].forEach(n=>{if(!D.circles.find(c=>c.name===n))D.circles.push({id:id(),name:n,color:COLORS[D.circles.length%COLORS.length]});});
+  const ensure=(n,parent)=>{let c=D.circles.find(x=>x.name===n);if(!c){const p=parent?circleOf(parent):null;c={id:id(),name:n,color:p?p.color:COLORS[tops().length%COLORS.length],parent:parent||null};D.circles.push(c);}return c;};
+  [...obSel].forEach(n=>{const pn=SUB_PARENT[n];if(pn){const top=ensure(pn,null);const c=ensure(n,top.id);if(!c.parent&&c.id!==top.id)c.parent=top.id;}else ensure(n,null);});
   delete D.fresh;save();document.body.classList.remove('guest');renderForm();show('map');toast('הספר מוכן. אפשר לכתוב את הסיפור הראשון');
 }
 
